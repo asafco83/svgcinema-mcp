@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "svgcinema": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/index.js"
+      ]
+    }
+  }
+}

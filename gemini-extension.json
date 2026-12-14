@@ -1,0 +1,15 @@
+{
+  "name": "svgcinema",
+  "version": "1.0.4",
+  "description": "Your AI app draws and animates in the SVGcinema desktop app: animated SVG, Lottie, video.",
+  "mcpServers": {
+    "svgcinema": {
+      "command": "node",
+      "args": [
+        "${extensionPath}${/}index.js"
+      ],
+      "cwd": "${extensionPath}"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

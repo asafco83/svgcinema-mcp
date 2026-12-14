@@ -1,0 +1,15 @@
+{
+  "name": "svgcinema",
+  "owner": {
+    "name": "SVGcinema",
+    "url": "https://www.svgcinema.com"
+  },
+  "description": "The SVGcinema plugin: draw and animate in the SVGcinema desktop app.",
+  "plugins": [
+    {
+      "name": "svgcinema",
+      "source": "./",
+      "description": "Draw, animate and export in the SVGcinema desktop app (animated SVG, Lottie, video, GIF) as layers you keep editing. Needs the free desktop app."
+    }
+  ]
+}

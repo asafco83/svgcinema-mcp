@@ -11,7 +11,8 @@ keep editing: animated SVG, Lottie, MP4, GIF and still images. No API key: the A
 
 - **The SVGcinema desktop app**, free: [svgcinema.com/downloads](https://www.svgcinema.com/downloads/) (on Windows
   also in the Microsoft Store). The MCP server is in the desktop app; the editor on svgcinema.com doesn't have one.
-- **Node.js 18 or later**, for `npx`. Claude Desktop's extension (`svgcinema.mcpb`) needs nothing else: Claude runs it.
+- **Node.js 18 or later**, for `npx`, the Claude Code plugin and the Gemini CLI extension. Claude Desktop's
+  extension (`svgcinema.mcpb`) needs nothing else: Claude runs it.
 
 ## Set it up
 
@@ -26,6 +27,15 @@ Claude Code: `claude mcp add --scope user svgcinema -- npx -y svgcinema-mcp`
 Claude Desktop: download [svgcinema.mcpb](https://www.svgcinema.com/editor/downloads/svgcinema.mcpb) and open it (or drag it
 onto Settings › Extensions).
 
+This repository is also a **Claude plugin**: the server, started from `index.js` here, plus a skill on how to work in
+SVGcinema. In Claude Code:
+
+```
+/plugin install svgcinema --marketplace asafco83/svgcinema-mcp
+```
+
+And a **Gemini CLI extension**: `gemini extensions install https://github.com/asafco83/svgcinema-mcp`.
+
 ## How it works
 
 It finds SVGcinema wherever it is installed (the Microsoft Store, the installer, the Linux packages, an AppImage that
@@ -36,9 +46,19 @@ and a whole session is one undo step.
 - A portable copy on Windows or Linux is reached while it is open. To start it closed, set `SVGCINEMA_EXE` to the
   program in the server's settings (SVGcinema's Agent panel also gives each AI app a setting with its exact path).
 - `npx -y svgcinema-mcp --where` prints the program it found.
-- Not installed: the server still answers, with one tool, `svgcinema_setup`, that tells the AI app how to get it.
+- Not installed: the server still answers. It lists SVGcinema's tools (`tools.json`, the app's own list) and one
+  more, `svgcinema_setup`, and every call answers how to get the app.
 
-Everything stays on your computer: SVGcinema's server answers only `127.0.0.1`.
+## What it runs and connects to
+
+- **Runs:** the SVGcinema program installed on your computer, with `--mcp`, and passes the AI app's messages to it
+  and back. On a Mac it also asks Spotlight (`mdfind`) where SVGcinema is installed.
+- **Reads:** `mcp.json` in SVGcinema's settings folder (or beside a portable copy), which the app writes with its
+  program path and port.
+- **Connects:** only to SVGcinema on your own computer (`http://127.0.0.1`, port 39270 unless the app chose
+  another), and only when the program can't be started but the app is already open.
+- **Sends nothing anywhere else:** no network requests beyond `127.0.0.1`, no analytics. Everything stays on your
+  computer.
 
 60+ tools: shapes, SVG import, booleans and path tools, keyframes and presets, bones and IK, mesh pins, masks,
 symbols, filters, sound, state machines and themes, and export. More: [svgcinema.com/agent](https://www.svgcinema.com/agent/#mcp).

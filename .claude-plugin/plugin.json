@@ -1,0 +1,33 @@
+{
+  "name": "svgcinema",
+  "displayName": "SVGcinema",
+  "version": "1.0.4",
+  "description": "Draw, animate and export in the SVGcinema desktop app (animated SVG, Lottie, video, GIF) as layers you keep editing. Needs the free desktop app.",
+  "author": {
+    "name": "SVGcinema",
+    "url": "https://www.svgcinema.com"
+  },
+  "homepage": "https://www.svgcinema.com/agent/",
+  "repository": "https://github.com/asafco83/svgcinema-mcp",
+  "license": "MIT",
+  "keywords": [
+    "svg",
+    "animation",
+    "svg-animation",
+    "lottie",
+    "motion-design",
+    "design",
+    "mcp"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://www.svgcinema.com/agent/",
+  "supportUrl": "https://github.com/asafco83/svgcinema-mcp/issues",
+  "privacyPolicyUrl": "https://www.svgcinema.com/privacy/",
+  "termsOfServiceUrl": "https://www.svgcinema.com/licence/",
+  "network": {
+    "hosts": [
+      "127.0.0.1",
+      "localhost"
+    ]
+  }
+}

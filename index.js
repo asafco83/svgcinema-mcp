@@ -18,7 +18,7 @@ import { createInterface } from 'node:readline';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 export const DOWNLOAD = 'https://www.svgcinema.com/downloads/';
 export const DEFAULT_URL = 'http://127.0.0.1:39270/mcp';
 
@@ -38,6 +38,16 @@ export function configDir(env = process.env, platform = process.platform, home =
 }
 
 /** what the running (or last run) app wrote: { url, pid, exe?, version? } */
+/** only SVGcinema on this computer: an address in mcp.json that isn't 127.0.0.1 (or localhost, [::1]) is never used */
+export function local(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function readEndpoint(env = process.env, platform = process.platform, home = homedir()) {
   const dir = configDir(env, platform, home);
   if (!dir) return null;
@@ -126,7 +136,8 @@ function serveLines(answer, input = process.stdin) {
       if (out) process.stdout.write(out + '\n');
     });
   });
-  rl.on('close', () => queue.then(() => process.exit(0)));
+  // exit once every answer is written out: a long one (tools/list) can still be on its way through a pipe
+  rl.on('close', () => queue.then(() => process.stdout.write('', () => process.exit(0))));
 }
 
 /** the running app, reached over HTTP: each message is POSTed as it is (Node sends no Origin, which the app allows) */
@@ -231,7 +242,7 @@ const log = text => process.stderr.write(`svgcinema-mcp ${VERSION}: ${text}\n`);
 
 async function fallback(input = process.stdin) {
   const ep = readEndpoint();
-  for (const url of [ep && ep.url, DEFAULT_URL].filter(Boolean))
+  for (const url of [ep && ep.url, DEFAULT_URL].filter(u => u && local(u)))
     if (await alive(url)) {
       log(`SVGcinema is running at ${url}; passing messages to it`);
       return proxy(url, input);
@@ -260,7 +271,7 @@ function handOver(exe) {
   child.on('close', (code, signal) => {
     if (code) log(`it ended with code ${code}`);
     else if (signal) log(`it was stopped (${signal})`);
-    process.exit(code ?? 0);
+    process.stdout.write('', () => process.exit(code ?? 0)); // after what it sent has been written out
   });
 }
 
