@@ -1,0 +1,3864 @@
+{
+  "tools": [
+    {
+      "name": "help",
+      "description": "The guide to SVGcinema's tools: what each does and the order to use them. Read it first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "start_session",
+      "description": "Start a session (optional: the first tool call starts one). Everything until finish_session is one undo step for the person.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "What you are about to do, in a few words."
+          }
+        }
+      }
+    },
+    {
+      "name": "finish_session",
+      "description": "End the session, with a one-line summary of what you did. The person can then undo it in one step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_scene",
+      "description": "The project: canvas, length, playhead, selection and every layer (id, name, type, box [x, y, w, h], paint, which properties are animated and their key times). Back to front; children follow their group.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_layer",
+      "description": "One layer in full: geometry, base values, origin, and every keyframe track as [time, value, ease]. Use it before changing existing keyframes. For a group it lists the children.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_presets",
+      "description": "The animation presets (tested entrances, exits, emphasis, stroke, color and filter animations, and Text presets: groups tin, tout, temph and tstr play a text letter by letter, word by word or line by line). Prefer a preset over hand-made keyframes when one fits. cssOk false: it only plays in the JS export. text: the split a Text preset sets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "enter",
+              "exit",
+              "emph",
+              "stroke",
+              "colour",
+              "filter",
+              "tin",
+              "tout",
+              "temph",
+              "tstr"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_assets",
+      "description": "The images, SVG files and sounds stored in the project (id, name, kind; images: pixel size; sounds: length in seconds and how many clips play them).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "select",
+      "description": "Select layers so the user sees what you mean. mode add keeps the current selection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "add"
+            ]
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "seek",
+      "description": "Move the playhead (seconds). Values written with update_layer on animated properties land here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "time"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_shape",
+      "description": "Add a shape on top of its siblings. rect: x, y, w, h (+ cornerRadius). ellipse: cx, cy, rx, ry. polygon / star: cx, cy, r, n (sides or points; star: inner = inner radius 0–1). line: x1, y1, x2, y2. text: x, y (baseline), text, size, font, weight, anchor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rect",
+              "ellipse",
+              "polygon",
+              "star",
+              "line",
+              "text"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "w": {
+            "type": "number",
+            "minimum": 0
+          },
+          "h": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cx": {
+            "type": "number"
+          },
+          "cy": {
+            "type": "number"
+          },
+          "rx": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ry": {
+            "type": "number",
+            "minimum": 0
+          },
+          "r": {
+            "type": "number",
+            "minimum": 0
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 40
+          },
+          "inner": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "x1": {
+            "type": "number"
+          },
+          "y1": {
+            "type": "number"
+          },
+          "x2": {
+            "type": "number"
+          },
+          "y2": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "size": {
+            "type": "number",
+            "minimum": 1
+          },
+          "font": {
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "anchor": {
+            "type": "string",
+            "enum": [
+              "start",
+              "middle",
+              "end"
+            ]
+          },
+          "fill": {
+            "type": "string"
+          },
+          "stroke": {
+            "type": "string"
+          },
+          "strokeWidth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cornerRadius": {
+            "type": "number",
+            "minimum": 0
+          },
+          "parent": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "import_svg",
+      "description": "Bring in SVG markup you wrote (or got from a vector model) as editable layers, grouped under one new group named name. x, y: where to centre it (default: the canvas centre). Every element becomes its own layer, so parts can be animated separately: give parts ids or titles that name them. SMIL (<animate>, <animateTransform>, <animateMotion>, <set>) or CSS @keyframes in the markup come in as keyframes (for new animation, prefer the keyframe tools).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "svg": {
+            "type": "string",
+            "maxLength": 300000
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "svg",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_layer",
+      "description": "Change a layer. values: property → value (pos [x, y], rot degrees, scl [x, y] with 1 = 100%, skw [x, y], op 0–1, fill / stk color, fo / so 0–1, sw, ts / te / to %, dof, da [dash, gap…], sz [w, h], rad, d: SVG path data for a new shape, in the coordinates get_layer gives as path.d; a rectangle, ellipse or star becomes a plain path). A property that is already animated gets a keyframe at the playhead instead of a new base value; `keyed` lists those. geometry: rect x, y, w, h, rx · ellipse cx, cy, rx, ry · text x, y, text, size, family, weight, anchor · image x, y, w, h · polygon / star cx, cy, r, n, inner, rotation. split (text only, the text animator): by letters, words or lines plays the text's own keyframes one part after another, delay seconds apart (default 0.06 / 0.25 / 0.4), in an order (fwd, back, centre, edges, random), each part turning and scaling around its own origin (origin part) or the text's (origin text); by none plays it as one again.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "description": "A number, [x, y], a color string, or a list of numbers"
+            }
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": {
+              "description": "A number, [x, y], a color string, or a list of numbers"
+            }
+          },
+          "origin": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "split": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "letters",
+                  "words",
+                  "lines"
+                ]
+              },
+              "delay": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "fwd",
+                  "back",
+                  "centre",
+                  "edges",
+                  "random"
+                ]
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "part",
+                  "text"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "group",
+      "description": "Put layers into a new group (named name). Returns the group id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ungroup",
+      "description": "Release a group's layers into its parent and remove the group.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "path_op",
+      "description": "A path tool on shapes (rectangles, ellipses, polygons, stars, paths, text: they become paths first). op: convert (Convert to path: the shape becomes a plain path whose nodes can be edited; text becomes its letters' outlines, as Convert to shapes, when its font is a Google Font or a font in the project), subdivide (Add nodes: a node in the middle of every segment, for finer morphs), outline (the stroke becomes a filled shape; with a fill too, a group of the fill shape and the stroke outline), offset (grow by dist pixels, or shrink below 0; join round | miter | bevel; keep: true keeps the original and adds the new shape behind it, named '<name> offset'), simplify (fewer nodes; amount 0–100, corners: keep sharp corners, default true), reverse (draw from the other end: trim paths and motion paths run the other way). Morph keys are changed too. Returns the changed or new layers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "convert",
+              "subdivide",
+              "outline",
+              "offset",
+              "simplify",
+              "reverse"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "dist": {
+            "type": "number",
+            "minimum": -500,
+            "maximum": 500
+          },
+          "join": {
+            "type": "string",
+            "enum": [
+              "round",
+              "miter",
+              "bevel"
+            ]
+          },
+          "keep": {
+            "type": "boolean"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "corners": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "op",
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "duplicate",
+      "description": "Copy a layer (and everything inside it), placed just above it in the same place, with the same animation. Give dx / dy to move the copy (its position, or every position key) by that much.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "dx": {
+            "type": "number"
+          },
+          "dy": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reorder",
+      "description": "Change the stacking order. to: front, back, forward or backward among its siblings; or before / after another layer (drawn just under / above it), or into a group (on top inside it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "forward",
+              "backward"
+            ]
+          },
+          "before": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "after": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "into": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete",
+      "description": "Delete layers (and what is inside them). The user may be asked first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "place_image",
+      "description": "Put an asset (from generate_image or list_assets) on the canvas as a new layer on top. x, y: its centre (default: the canvas centre). width: its width in px (default: fits 70% of the canvas; the height follows the picture). An SVG asset comes in as editable layers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_preset",
+      "description": "Apply an animation preset (ids from list_presets) to layers, starting at `at` seconds for `length` seconds (default: the preset length). stagger: each next layer starts that much later. strength 1 = 100%. Keys of the same properties inside the span are replaced, so presets stack when their spans or properties differ. Grows the animation length when needed. A Text preset (text layers only) also sets the text animator: its own split, or split { by, order, delay } (delay: seconds between parts; length is one part's turn); stacked presets share the text's one split. A loop preset repeats from `at` to the end.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "length": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 60
+          },
+          "stagger": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "split": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string",
+                "enum": [
+                  "letters",
+                  "words",
+                  "lines"
+                ]
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "fwd",
+                  "back",
+                  "centre",
+                  "edges",
+                  "random"
+                ]
+              },
+              "delay": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "preset",
+          "ids",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_keyframes",
+      "description": "Write keyframes for one property: keys [{ t: seconds, v: value, ease? (default linear) }]. The ease on a key shapes the move to the next key. Morph (prop d): each v is SVG path data in the coordinates get_layer gives as path.d (start from that shape); a rectangle, ellipse or star becomes a plain path first, and every key gets the same number of nodes so the shapes blend. mode merge (default) keeps other keys and replaces ones at the same time; replace drops the old track. curved: for pos, make the motion path curved. Keys past the end grow the animation length.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "prop": {
+            "type": "string"
+          },
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "t": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 600
+                },
+                "v": {
+                  "description": "A number, [x, y], a color string, or a list of numbers"
+                },
+                "ease": {
+                  "description": "How the move to the next key goes: linear, hold, ease, in, out, inOut, inSine, outSine, inOutSine, inQuad, outQuad, inOutQuad, inCubic, outCubic, inOutCubic, inQuart, outQuart, inOutQuart, inQuint, outQuint, inOutQuint, inExpo, outExpo, inOutExpo, inCirc, outCirc, inOutCirc, inBack, outBack, inOutBack, inElastic, outElastic, inOutElastic, inBounce, outBounce, inOutBounce (CSS / GSAP names like ease-in-out or power2.out work too), or a Bézier [x1, y1, x2, y2] (or \"cubic-bezier(x1, y1, x2, y2)\"; x1 and x2 between 0 and 1). get_layer lists each key's easing (a name, or [x1, y1, x2, y2] for a custom curve)."
+                }
+              },
+              "required": [
+                "t",
+                "v"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "replace"
+            ]
+          },
+          "curved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "prop",
+          "keys"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "clear_animation",
+      "description": "Remove a layer's keyframes (all, or only props). Each property keeps the value it has at the playhead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "offset_animation",
+      "description": "Shift every keyframe of layers in time by `by` seconds; with stagger, each next layer moves that much more (for cascades). Grows the animation length when needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "by": {
+            "type": "number",
+            "minimum": -600,
+            "maximum": 600
+          },
+          "stagger": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "ids",
+          "by"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_modifier",
+      "description": "Loop or wiggle one animated property (a track with keyframes) without adding keyframes; the track keeps its keys. loop: where after (default, as loopOut) | before (loopIn: already moving at 0 s) | both; keys N: only the last N keys loop (the first N before); times: cycles on each side (default: all the way to the end / back to 0); style repeat (default) | pingpong | offset (each cycle goes on from where the last ended, e.g. a spin) | continue (keeps the last key's speed): offset and continue only on numbers and points. wiggle: smooth random jitter on top: amount in the value's own unit (px, degrees; scale and opacity as fractions: 0.05 = 5%), frequency (changes a second, default 3), seed, loop (seconds, or \"whole\" for the animation's length: the wiggle repeats seamlessly). Numbers and points only. remove takes them off; off switches them off (kept, not played); bake writes them into ordinary keyframes and takes them off. The JS export plays them as they are; the CSS export writes them out as keyframes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "prop": {
+            "type": "string"
+          },
+          "loop": {
+            "type": "object",
+            "properties": {
+              "where": {
+                "type": "string",
+                "enum": [
+                  "after",
+                  "before",
+                  "both"
+                ]
+              },
+              "keys": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 200
+              },
+              "times": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "repeat",
+                  "pingpong",
+                  "offset",
+                  "continue"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "wiggle": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "frequency": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 60
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99999
+              },
+              "loop": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "whole"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "amount"
+            ],
+            "additionalProperties": false
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "loop",
+                "wiggle"
+              ]
+            }
+          },
+          "off": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "loop",
+                "wiggle"
+              ]
+            }
+          },
+          "on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "loop",
+                "wiggle"
+              ]
+            }
+          },
+          "bake": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "prop"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_document",
+      "description": "The project’s settings (Inspector › Document): name (the project’s name, also its file’s name), length (seconds), fps (frame rate: it only counts frames, as in the timeline and Lottie; 30 by default), repeat (number of plays, 0 = forever), direction, w and h (canvas size), background (a color or \"transparent\"), soundVolume (the master volume of every clip, 1 = 100%, 0–2).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "length": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 600
+          },
+          "fps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "reverse",
+              "alternate",
+              "alternate-reverse"
+            ]
+          },
+          "w": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "h": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "background": {
+            "type": "string"
+          },
+          "soundVolume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "make_symbol",
+      "description": "Turn layers into a symbol (as Make symbol, F8): a group, or a new group of the layers, becomes its first instance. Instances share their contents: an edit to the layers inside one instance reaches every instance; each instance keeps its own position, rotation, scale, opacity and keys, and its own time offset. Make more with add_instance (or duplicate). Returns the symbol id and the instance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_instance",
+      "description": "Another instance of a symbol (ids from get_scene symbols), placed dx, dy from its first instance (default 24, 24), at the top of the layers. timeOffset (seconds): its contents play that much later (a stagger between copies). Returns the instance id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "dx": {
+            "type": "number"
+          },
+          "dy": {
+            "type": "number"
+          },
+          "timeOffset": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_symbol",
+      "description": "Rename a symbol, or remove it: remove makes its instances plain groups (nothing on the canvas changes). An instance's time offset and detaching one instance are set_layer_settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "remove": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "make_mask",
+      "description": "Mask layers (as Create mask / Clipping path): the front-most of ids (the one drawn on top) becomes the mask, and the others show only through it. kind clip (default): a clipping path, its shape only. kind mask: by its opacity (by alpha, default) or its brightness (by brightness: white shows, black hides); gradients and animation on the mask work. They go into a new group (named name) with the mask in its \"Clip path\" / \"Masks\" folder; animate the mask layer for wipes and reveals. Returns the group id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 2,
+            "maxItems": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "clip",
+              "mask"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "alpha",
+              "brightness"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "release_mask",
+      "description": "Undo a mask or clipping path group: its layers (the mask too) go back where the group was, unmasked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "boolean",
+      "description": "Combine shapes into one path (as the boolean buttons): unite, subtract (the back-most minus the others), intersect or exclude. Rectangles, ellipses, polygons, stars and paths only (not text, groups or images). Shapes are taken as they look at the playhead; the result takes the back-most shape’s fill and stroke, and replaces the shapes and their animation. Returns the new path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 2,
+            "maxItems": 200
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "unite",
+              "subtract",
+              "intersect",
+              "exclude"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "ids",
+          "op"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_filter",
+      "description": "Add a filter to a layer (filters apply in order, top to bottom). kind and its params (defaults in brackets are the editor's): blur (sd amount px); shadow (dx x px, dy y px, sd blur px, sp spread px, col color, op opacity 0–1); glow (dx x px, dy y px, sd blur px, sp spread px, col color, op opacity 0–1); inner (dx x px, dy y px, sd blur px, sp spread px, col color, op opacity 0–1); innerglow (dx x px, dy y px, sd blur px, sp spread px, col color, op opacity 0–1); bright (a amount 0–1); con (a amount 0–1); sat (a amount 0–1); hue (a angle °); gray (a amount 0–1); sepia (a amount 0–1); invert (a amount 0–1); overlay (col color, a amount 0–1); outline (w width px, g gap px, col color, op opacity 0–1). glow and innerglow are a drop shadow / inner shadow set up as a glow. values: params to set now; position (outline only): out, in or mid. Each param is a property fx.<filter id>.<param> (returned as keys): animate it with set_keyframes. Filters only animate in the JavaScript export.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "blur",
+              "shadow",
+              "glow",
+              "inner",
+              "innerglow",
+              "bright",
+              "con",
+              "sat",
+              "hue",
+              "gray",
+              "sepia",
+              "invert",
+              "overlay",
+              "outline"
+            ]
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "description": "A number, [x, y], a color string, or a list of numbers"
+            }
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "out",
+              "in",
+              "mid"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_filter",
+      "description": "Change a layer's filter (filter ids from get_layer filters): values sets params (a param that is animated gets a key at the playhead, as update_layer), position (outline only): out, in or mid.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "filter": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "description": "A number, [x, y], a color string, or a list of numbers"
+            }
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "out",
+              "in",
+              "mid"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "filter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "move_filter",
+      "description": "Change where a filter sits in a layer's list (to: 0 = first applied).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "filter": {
+            "type": "string"
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "filter",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_filter",
+      "description": "Take a filter off a layer, with its animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "filter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "filter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_layer_settings",
+      "description": "A layer's settings that aren't animated: blend (mix-blend-mode: normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity), isolate (true: what's inside a group blends only with itself), link (a hyperlink in the exported SVG: { url, newTab (default true) }; null removes it; https, mailto: and tel: links), maskBy (a mask group: alpha or brightness), for a symbol instance timeOffset (seconds its contents play later) or detach (it becomes a plain group). Strokes (Inspector › Appearance): lineCap (butt, round, square), lineJoin (miter, round, bevel), miterLimit, paintOrder (normal, or stroke: the stroke drawn under the fill), strokeAlign (center, inside, outside: closed shapes and text), pathLength (the length the dashes count in; 0 removes it). range (a trimmed layer: Timeline › the layer's bar): [start, end] seconds it shows between, end null = until the timeline ends; null: the whole timeline. freeze / unfreeze: properties whose keyframes are kept but not played (the property holds its value at the playhead) or played again.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "blend": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "multiply",
+              "screen",
+              "overlay",
+              "darken",
+              "lighten",
+              "color-dodge",
+              "color-burn",
+              "hard-light",
+              "soft-light",
+              "difference",
+              "exclusion",
+              "hue",
+              "saturation",
+              "color",
+              "luminosity"
+            ]
+          },
+          "isolate": {
+            "type": "boolean"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "newTab": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maskBy": {
+            "type": "string",
+            "enum": [
+              "alpha",
+              "brightness"
+            ]
+          },
+          "timeOffset": {
+            "type": "number"
+          },
+          "detach": {
+            "type": "boolean"
+          },
+          "lineCap": {
+            "type": "string",
+            "enum": [
+              "butt",
+              "round",
+              "square"
+            ]
+          },
+          "lineJoin": {
+            "type": "string",
+            "enum": [
+              "miter",
+              "round",
+              "bevel"
+            ]
+          },
+          "miterLimit": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "paintOrder": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "stroke"
+            ]
+          },
+          "strokeAlign": {
+            "type": "string",
+            "enum": [
+              "center",
+              "inside",
+              "outside"
+            ]
+          },
+          "pathLength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 600
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeze": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50
+          },
+          "unfreeze": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_bone",
+      "description": "Add a bone from `from` to `to` (document points: its joint and its tip). parent: a bone it hangs from (a chain: start it at the parent’s tip; a start within 10 px of the tip snaps onto it), or a group to put the rig in. A bone draws nothing in the export; attach artwork to it with bind_to_bone, then pose it with pose_bone. Its rest pose is keyed at 0 s, so posing adds keys. Returns the bone with its joint and tip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "parent": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "bind_to_bone",
+      "description": "Attach artwork (or other bones) to a bone, keeping where it is: it then moves with the bone (as the Bind tool). A bone attached near the bone’s tip snaps onto it (a connected chain). bone null detaches them: they stay where they are and stop following the rig.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "bone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A layer id from get_scene"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "bone"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "pose_bone",
+      "description": "Pose a bone at time `at` (default: the playhead), as dragging it does: rotation (degrees, the bone’s own rotation: forward kinematics), or reach: a document point its tip reaches by turning the bones of its chain up to an IK stop (inverse kinematics), or scale [along, across] the bone (1 = 100%; squash and stretch). Turns stay inside each bone’s limit. With Key whole rig on (default), every bone of the rig gets a key there, so poses hold. Returns the rotations it wrote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "reach": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0.01
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_bone",
+      "description": "A bone’s rest pose and settings: length and angle (its rest, as the Edit bone tool: child bones at its tip move with it), ikStop (true: IK chains stop at this bone), limit { min, max } degrees around its rest (null: no limit), inheritScale (true: it scales with its parent bone), keyWholeRig (the top bone only: posing keys every bone, default on), drawOrder (the top bone only: the rig’s artwork ids back to front, drawn in that order whatever the layers say; null: the layers’ own order).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "length": {
+            "type": "number",
+            "minimum": 1
+          },
+          "angle": {
+            "type": "number"
+          },
+          "ikStop": {
+            "type": "boolean"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 0
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inheritScale": {
+            "type": "boolean"
+          },
+          "keyWholeRig": {
+            "type": "boolean"
+          },
+          "drawOrder": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "A layer id from get_scene"
+                },
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_pins",
+      "description": "Pin a layer (a path, rectangle, ellipse, image, text or group; rectangles and ellipses become paths) so it bends: points (document points) add pins where they are, bones add a pin at each bone’s joint that follows that bone (the artwork bends with the rig). Move a pin over time with pose_pin (a document point, or a rotation), or set_keyframes on pin<n> ([x, y] in the layer’s own coordinates, as get_layer pins gives them as at) or pinr<n> (degrees). Returns the pins.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "maxItems": 40
+          },
+          "bones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit_pin",
+      "description": "Change one pin of a layer (pin numbers from get_layer pins): to moves its rest place to a document point (as the Edit pins tool: its keys move with it), bone makes it follow a bone from where it is (its own keys go), null stops it following.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "pin": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "bone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A layer id from get_scene"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "pin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "pose_pin",
+      "description": "Move a pin at time `at` (default: the playhead), as dragging it does: to (a document point) puts the pin there, bending the layer; rotation (degrees) turns the shape around it. Its first move keys it from 0 s, so it bends from its rest. A pin that follows a bone moves with the bone instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "pin": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "rotation": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "pin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_pins",
+      "description": "Take pins off a layer with their animation (pins: their numbers; default all). The last one takes the layer’s reach and mesh too.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 40
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_mesh",
+      "description": "How a pinned layer bends: reach (%, 20–400, default 100: how far each pin pulls the shape around it) and, for images, text and groups, mesh density (8–400 triangles’ worth, default 48: finer bends smoother).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "reach": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 400
+          },
+          "density": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 400
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_clip",
+      "description": "Put a sound from the project (list_assets, kind sound; attached sound files are there too) on the timeline as a clip, at `at` seconds (default: the playhead). It plays the whole file unless from / to (seconds in the file) trim it. volume 1 = 100% (0–2), fadeIn / fadeOut in seconds, repeat: repeat the part to the end of the animation, mute. Only videos carry sound (Export › Video); the preview plays it. Returns the clip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "where the clip starts on the timeline (s)"
+          },
+          "from": {
+            "type": "number",
+            "minimum": 0,
+            "description": "where in the sound file it starts playing (s)"
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0,
+            "description": "where in the file it stops (s)"
+          },
+          "volume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "1 = 100% (0.5 ≈ −6 dB, 2 = +6 dB)"
+          },
+          "fadeIn": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fadeOut": {
+            "type": "number",
+            "minimum": 0
+          },
+          "mute": {
+            "type": "boolean"
+          },
+          "repeat": {
+            "type": "boolean",
+            "description": "repeat the part to the end of the animation"
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_clip",
+      "description": "One clip in full: its settings and every volume key with its easing and Type.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A clip id from get_scene (sound.clips)"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_clip",
+      "description": "Change a clip: name, at (move it; its volume keys move with it), from / to (the part of the file it plays), volume (with volume keys, it writes a key at the playhead, so seek first), fadeIn / fadeOut, mute, repeat, asset (replace its sound with another sound asset, keeping its settings).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A clip id from get_scene (sound.clips)"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "where the clip starts on the timeline (s)"
+          },
+          "from": {
+            "type": "number",
+            "minimum": 0,
+            "description": "where in the sound file it starts playing (s)"
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0,
+            "description": "where in the file it stops (s)"
+          },
+          "volume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "1 = 100% (0.5 ≈ −6 dB, 2 = +6 dB)"
+          },
+          "fadeIn": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fadeOut": {
+            "type": "number",
+            "minimum": 0
+          },
+          "mute": {
+            "type": "boolean"
+          },
+          "repeat": {
+            "type": "boolean",
+            "description": "repeat the part to the end of the animation"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_volume_keys",
+      "description": "A clip's volume over time: keys [{ t: seconds on the timeline (kept inside the clip), v: volume 1 = 100% (0–2), ease? (default ease; the move to the next key), type? }]. type is the key's Type: straight, mirrored, asymmetric, disconnected (as the graph editor's) or hold (keep the level until the next key). mode merge (default) keeps other keys and replaces ones at the same time; replace drops the old keys (replace with no keys removes them all: the clip keeps the last key's level). Fades multiply on top.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A clip id from get_scene (sound.clips)"
+          },
+          "keys": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "t": {
+                  "type": "number"
+                },
+                "v": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "ease": {
+                  "description": "How the move to the next key goes: linear, hold, ease, in, out, inOut, inSine, outSine, inOutSine, inQuad, outQuad, inOutQuad, inCubic, outCubic, inOutCubic, inQuart, outQuart, inOutQuart, inQuint, outQuint, inOutQuint, inExpo, outExpo, inOutExpo, inCirc, outCirc, inOutCirc, inBack, outBack, inOutBack, inElastic, outElastic, inOutElastic, inBounce, outBounce, inOutBounce (CSS / GSAP names like ease-in-out or power2.out work too), or a Bézier [x1, y1, x2, y2] (or \"cubic-bezier(x1, y1, x2, y2)\"; x1 and x2 between 0 and 1). get_layer lists each key's easing (a name, or [x1, y1, x2, y2] for a custom curve)."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "straight",
+                    "mirrored",
+                    "asymmetric",
+                    "disconnected",
+                    "hold"
+                  ]
+                }
+              },
+              "required": [
+                "t",
+                "v"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "replace"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "keys"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "split_clip",
+      "description": "Split a clip at `at` seconds (on the timeline, inside the clip) into two clips of the same sound, as Split at playhead: the second starts there. Volume keys go with their side. A clip that repeats to the end can’t be split. Returns both ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A clip id from get_scene (sound.clips)"
+          },
+          "at": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "duplicate_clip",
+      "description": "Copy a clip with all its settings and volume keys, at `at` seconds (default: just after it ends), as Duplicate or Copy and Paste at playhead. Returns the new clip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A clip id from get_scene (sound.clips)"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_clips",
+      "description": "Take clips off the timeline (their sounds stay in Assets).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A clip id from get_scene (sound.clips)"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_sound",
+      "description": "Remove a sound from the project’s Assets, with every clip that plays it. The user may be asked first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_state",
+      "description": "Add, change or remove a state: a named stretch of the timeline (Idle, Hover, Pressed) that flows move between. States never overlap; a state of no length (at: [t, t]) is a pose. A new state needs at: [start, end] in seconds over free time (the timeline grows if it ends later). Moving a state (at) moves only the stretch: its keys stay unless carryKeys. Remove takes it out of every flow too (its keys stay). get_scene lists the states.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "rename": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "Grey",
+              "Blue",
+              "Pink",
+              "Teal",
+              "Amber",
+              "Violet",
+              "Green"
+            ]
+          },
+          "carryKeys": {
+            "type": "boolean"
+          },
+          "remove": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_flow",
+      "description": "A flow as set_flow takes it (its states with their times, interactions, variables), and any overlaps the editor found (two interactions that answer the same thing). No name: the flow the file starts with. Also lists the flow templates (template ids for set_flow).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_flow",
+      "description": "Make a flow (an interactive state machine): its states, and interactions When → Go to (click, pointer over / away, press, release, at the end of a state, a message from the page, as soon as an If holds, right away), with variables, Ifs and actions (does). Write it by names. A state the file already has by that name is used as it is (with its time); one it lacks is added after the animation, `length` seconds long, to be animated there. Or give template (an id from get_flow) to add a ready one. replace: a flow of the same name is replaced. Returns the flow, the states it added (animate them), and any overlaps. Test it in State machine; the Animated SVG export with Starts: flow and the .lottie export carry it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flow": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "start": {
+                "type": "string",
+                "description": "The state it starts in"
+              },
+              "states": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "length": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Seconds, for a state the file doesn’t have yet"
+                    },
+                    "plays": {
+                      "type": "string",
+                      "enum": [
+                        "once",
+                        "loop",
+                        "hold"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "rev",
+                        "bounce",
+                        "rbounce"
+                      ],
+                      "description": "reverse, there and back, back and there"
+                    },
+                    "speed": {
+                      "type": "number",
+                      "minimum": 0.01
+                    },
+                    "final": {
+                      "type": "boolean"
+                    },
+                    "waitForEnd": {
+                      "type": "boolean"
+                    },
+                    "canvasColor": {
+                      "type": "string"
+                    },
+                    "does": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "do": {
+                            "type": "string",
+                            "enum": [
+                              "set",
+                              "toggle",
+                              "inc",
+                              "reset",
+                              "send",
+                              "frame",
+                              "prog",
+                              "theme",
+                              "link",
+                              "page"
+                            ]
+                          },
+                          "at": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "loop",
+                              "end",
+                              "out"
+                            ]
+                          },
+                          "variable": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "A number, true / false or text; for theme a theme’s name, or \"@next\" / \"@prev\""
+                          },
+                          "valueFrom": {
+                            "type": "string",
+                            "description": "Another variable whose value is used instead of value"
+                          },
+                          "newTab": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "do"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 20
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "interactions": {
+                "type": "array",
+                "maxItems": 80,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "description": "A state’s name, or \"any\" (Any state)"
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "A state’s name (leave out with stay)"
+                    },
+                    "when": {
+                      "type": "string",
+                      "enum": [
+                        "over",
+                        "away",
+                        "click",
+                        "down",
+                        "up",
+                        "move",
+                        "end",
+                        "loop",
+                        "msg",
+                        "if",
+                        "now"
+                      ]
+                    },
+                    "on": {
+                      "type": "string",
+                      "description": "Pointer Whens: a layer id (get_scene); left out: anywhere"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "when \"msg\": the message variable’s name"
+                    },
+                    "blend": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "ease": {
+                      "type": "string"
+                    },
+                    "if": {
+                      "type": "array",
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "variable": {
+                            "type": "string"
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "=",
+                              "!=",
+                              "<",
+                              "<=",
+                              ">",
+                              ">="
+                            ]
+                          },
+                          "value": {},
+                          "valueFrom": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "variable",
+                          "op"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "stay": {
+                      "type": "boolean",
+                      "description": "Any state only: stay in the state that plays, and do what `does` says"
+                    },
+                    "does": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "do": {
+                            "type": "string",
+                            "enum": [
+                              "set",
+                              "toggle",
+                              "inc",
+                              "reset",
+                              "send",
+                              "frame",
+                              "prog",
+                              "theme",
+                              "link",
+                              "page"
+                            ]
+                          },
+                          "at": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "loop",
+                              "end",
+                              "out"
+                            ]
+                          },
+                          "variable": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "description": "A number, true / false or text; for theme a theme’s name, or \"@next\" / \"@prev\""
+                          },
+                          "valueFrom": {
+                            "type": "string",
+                            "description": "Another variable whose value is used instead of value"
+                          },
+                          "newTab": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "do"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 20
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "when"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "variables": {
+                "type": "array",
+                "maxItems": 30,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "bool",
+                        "num",
+                        "text",
+                        "msg"
+                      ]
+                    },
+                    "initial": {}
+                  },
+                  "required": [
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "anyDoes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "enum": [
+                        "set",
+                        "toggle",
+                        "inc",
+                        "reset",
+                        "send",
+                        "frame",
+                        "prog",
+                        "theme",
+                        "link",
+                        "page"
+                      ]
+                    },
+                    "at": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "loop",
+                        "end",
+                        "out"
+                      ]
+                    },
+                    "variable": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "A number, true / false or text; for theme a theme’s name, or \"@next\" / \"@prev\""
+                    },
+                    "valueFrom": {
+                      "type": "string",
+                      "description": "Another variable whose value is used instead of value"
+                    },
+                    "newTab": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "do"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "name",
+              "start",
+              "states"
+            ],
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "button",
+              "reveal",
+              "tabs",
+              "toggle",
+              "like",
+              "steps",
+              "expand",
+              "intro",
+              "loading",
+              "submit",
+              "notify",
+              "themes"
+            ]
+          },
+          "replace": {
+            "type": "boolean"
+          },
+          "startsWithIt": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_flow",
+      "description": "Remove a flow (its states stay on the timeline). The file then starts with another flow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_theme",
+      "description": "Themes: other looks of the same file (Dark, Brand…). A theme gives tokens (set_token) values of its own. add makes a theme (its tokens look like Default until given values); show puts a theme on the canvas (edits then go to that theme); start: the theme the exported file starts in; rename; remove (not Default). A flow switches themes with the action theme.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "do": {
+            "type": "string",
+            "enum": [
+              "add",
+              "show",
+              "start",
+              "rename",
+              "remove"
+            ]
+          },
+          "rename": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "name",
+          "do"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_token",
+      "description": "A token: a named value (a color, number, gradient, position, size) linked to the properties that use it, with a value per theme. Make one from a layer property (link: [{id, prop}], e.g. prop \"fill\"), link more properties of its kind, and give it values: {\"Default\": \"#ffffff\", \"Dark\": \"#11131d\"}. page: true makes it Set by the page (one value the page can change; no theme values). remove: the properties keep their value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "color",
+              "grad",
+              "num",
+              "pos",
+              "size",
+              "text",
+              "img"
+            ],
+            "description": "For a token made without a link"
+          },
+          "link": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A layer id from get_scene"
+                },
+                "prop": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "prop"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unlink": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A layer id from get_scene"
+                },
+                "prop": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "prop"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "values": {
+            "type": "object",
+            "description": "Theme name → value"
+          },
+          "rename": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "page": {
+            "type": "boolean"
+          },
+          "remove": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_marker",
+      "description": "Add, change or remove a marker: a note at a time (After Effects’ markers), on the timeline, or on a layer with layer. It changes nothing in the animation or the export: it marks a moment for the user (a beat, where the logo lands). A new one needs at (seconds); duration gives it a length; a timeline marker can have a number 0–9 (the user goes to it with that key) and there is one timeline marker per time (another at that time is replaced). Found by name (or number). get_scene lists them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "layer": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "None",
+              "Red",
+              "Orange",
+              "Yellow",
+              "Green",
+              "Teal",
+              "Blue",
+              "Purple",
+              "Pink"
+            ]
+          },
+          "rename": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "remove": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "align",
+      "description": "The align bar on layers (as the buttons above the Inspector): do left, center, right, top, middle or bottom aligns one layer to the canvas, or several to each other (their shared box); distributeH / distributeV spaces three or more evenly; flipH / flipV mirrors each layer around its origin; rotateRight / rotateLeft turns each by 90°. Animated properties get a key at the playhead. The layers stay selected.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "do": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right",
+              "top",
+              "middle",
+              "bottom",
+              "distributeH",
+              "distributeV",
+              "flipH",
+              "flipV",
+              "rotateRight",
+              "rotateLeft"
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "do"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_motion_path",
+      "description": "Make a layer follow a shape over the whole animation (Inspector › Motion path › Set motion path): path is the id of a path, rectangle or ellipse; its position becomes one key per node, timed for an even speed (the shape itself stays: hide or delete it if it shouldn’t show). orient: the layer turns along the path (Rotate along the motion path). even: even speed along each curve. smooth: a smooth path through the keyframes. Retime it afterwards with set_keyframes or offset_animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "path": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "orient": {
+            "type": "boolean"
+          },
+          "even": {
+            "type": "boolean"
+          },
+          "smooth": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "paste_style",
+      "description": "Copy one layer’s look onto others (as Copy style, then Paste style): fill and stroke with their opacity, stroke width, dashes, line ends and joins, paint order, stroke alignment, opacity, blending, filters, and between texts the font, size, weight, italic, spacing and line height. Values at the playhead only: no keyframes are copied; a property animated on a target gets a key at the playhead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "A layer id from get_scene"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "from",
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_view",
+      "description": "The editor’s view settings (the canvas’s Snap and Grid menus, the timeline’s Onion skin): snap (snapping on or off), grid (size in px), gridFront / gridBack (show the grid over or behind the artwork), rulers, guides (show them), bones, pins (show them on the canvas), onion (onion skin). They change how the editor looks, never the artwork or the export. guides also takes addGuides { x: [...], y: [...] } (document coordinates) and clearGuides. Returns the settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "snap": {
+            "type": "boolean"
+          },
+          "grid": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "gridFront": {
+            "type": "boolean"
+          },
+          "gridBack": {
+            "type": "boolean"
+          },
+          "rulers": {
+            "type": "boolean"
+          },
+          "guides": {
+            "type": "boolean"
+          },
+          "bones": {
+            "type": "boolean"
+          },
+          "pins": {
+            "type": "boolean"
+          },
+          "onion": {
+            "type": "boolean"
+          },
+          "addGuides": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 50
+              },
+              "y": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 50
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "clearGuides": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_export",
+      "description": "The Export window’s settings, kept with the project, for each kind it makes: svg (Animated SVG), lottie (.lottie or .json), image (one frame), video, anim (GIF & Animated WebP). notUsedNow names settings the other settings make unused (kept for when they change).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "svg",
+              "lottie",
+              "image",
+              "video",
+              "anim"
+            ],
+            "description": "one kind (default: all)"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_export",
+      "description": "Change the Export window’s settings (only the ones given; get_export shows them all). svg: format js|css, starts (flow = with the file’s flows, load, hover, click, scroll into view, scrub = linked to scroll, api), onLeave (what mouse out / a second click / scrolling away does), scroll (scrub’s range and smoothing), repeat, direction, end, speed, fps, size, images, fonts, ids, accessibility. lottie: file lottie|json, starts (flow, load, api), theme, fonts. image: the frame at the playhead (seek first) as png, jpeg, webp, avif, jxl or a still svg, its size and background. video: mp4, webm or frames, the part, fps, frame size, compression, sound. anim: gif or webp, the part, fps, loops, scale, colors and compression. Refuses combinations the window doesn’t offer (e.g. CSS that starts on click). The result lists notUsedNow: settings kept but unused with the others.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "svg": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "enum": [
+                  "js",
+                  "css"
+                ],
+                "description": "js: every animator and easing, a script plays it; css: no script, plays in <img> too"
+              },
+              "player": {
+                "enum": [
+                  "embedded",
+                  "external"
+                ],
+                "description": "js only: the player inside the SVG (plays anywhere), or the external one"
+              },
+              "starts": {
+                "enum": [
+                  "flow",
+                  "load",
+                  "hover",
+                  "click",
+                  "scroll",
+                  "scrub",
+                  "api"
+                ],
+                "description": "flow (with the file’s flows: they decide how its states play; needs a flow in use), load, hover (on mouse over), click, scroll (when scrolled into view), scrub (linked to scroll: the scroll position plays it), api (from the page’s own code). CSS: load or hover only"
+              },
+              "onLeave": {
+                "enum": [
+                  "pause",
+                  "reverse",
+                  "start",
+                  "restart",
+                  "none"
+                ],
+                "description": "on mouse out (hover), a second click (click) or scrolled away (scroll): pause, reverse (back to the start), start (jump to the start), restart (click only), none (keep playing). CSS: pause or start"
+              },
+              "scroll": {
+                "type": "object",
+                "properties": {
+                  "range": {
+                    "enum": [
+                      "cross",
+                      "in",
+                      "out",
+                      "custom"
+                    ],
+                    "description": "cross: while it crosses the window; in: while it scrolls in, until centred; out: while it scrolls out, from the centre; custom: from start to end below"
+                  },
+                  "startEdge": {
+                    "enum": [
+                      "top",
+                      "center",
+                      "bottom"
+                    ],
+                    "description": "custom: the SVG’s edge that starts it"
+                  },
+                  "startAt": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "custom: where in the window that edge starts it, % from the top"
+                  },
+                  "endEdge": {
+                    "enum": [
+                      "top",
+                      "center",
+                      "bottom"
+                    ]
+                  },
+                  "endAt": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "smoothing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "seconds the animation takes to catch up with the scroll (0 = at once)"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "repeat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000,
+                "description": "plays, 0 = loop forever (the document’s repeat)"
+              },
+              "direction": {
+                "enum": [
+                  "normal",
+                  "reverse",
+                  "alternate",
+                  "alternate-reverse"
+                ]
+              },
+              "end": {
+                "enum": [
+                  "last",
+                  "first"
+                ],
+                "description": "when it stops: stay on the last frame, or return to the first"
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 20,
+                "description": "1 = as made"
+              },
+              "fps": {
+                "enum": [
+                  0,
+                  60,
+                  30,
+                  24,
+                  12
+                ],
+                "description": "0 = smooth (every screen refresh); a number steps it like film"
+              },
+              "reducedMotion": {
+                "enum": [
+                  "play",
+                  "first",
+                  "last"
+                ],
+                "description": "for visitors who ask for less motion: play anyway, or show the first or last frame"
+              },
+              "size": {
+                "enum": [
+                  "responsive",
+                  "fixed"
+                ],
+                "description": "responsive fills its container; fixed: width × height pixels"
+              },
+              "keepRatio": {
+                "type": "boolean",
+                "description": "a width or height alone sets the other in the canvas’s proportions"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 20000,
+                "description": "fixed size in pixels (sets size fixed)"
+              },
+              "height": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 20000,
+                "description": "fixed size in pixels (sets size fixed)"
+              },
+              "maxWidth": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20000,
+                "description": "responsive, with images: the widest it will show, so images are sized for it (0 = the canvas width, else at least 16)"
+              },
+              "optimizeImages": {
+                "type": "boolean",
+                "description": "images: re-encoded at the size they show (false: the original files)"
+              },
+              "imageFormat": {
+                "enum": [
+                  "auto",
+                  "webp",
+                  "avif",
+                  "jpeg",
+                  "png",
+                  "keep"
+                ],
+                "description": "auto: the smallest file; jpeg has no transparency; keep: each image’s own format"
+              },
+              "imageQuality": {
+                "type": "number",
+                "minimum": 30,
+                "maximum": 100,
+                "description": "percent"
+              },
+              "retinaImages": {
+                "type": "boolean",
+                "description": "images at 2× for high-DPI screens"
+              },
+              "fonts": {
+                "enum": [
+                  "outlines",
+                  "embedded"
+                ],
+                "description": "text with web or local fonts: converted to outlines (looks the same everywhere) or the fonts embedded (selectable text)"
+              },
+              "ids": {
+                "enum": [
+                  "generated",
+                  "names"
+                ],
+                "description": "element ids: generated, or from the layer names"
+              },
+              "prefix": {
+                "type": "string",
+                "maxLength": 24,
+                "description": "the start of every id, so several SVGs on one page don’t clash"
+              },
+              "embedProject": {
+                "type": "boolean",
+                "description": "carry the editable project inside the SVG (opening it in SVGcinema restores it)"
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "what screen readers say first; null: follow the project’s name"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "said after the title (\"\" for none)"
+              },
+              "decorative": {
+                "type": "boolean",
+                "description": "hidden from screen readers (and empty alt text in the embed code)"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "Animated SVG settings"
+          },
+          "lottie": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "enum": [
+                  "lottie",
+                  "json"
+                ],
+                "description": "lottie: one small file with the animation, its pictures, flows and themes (dotLottie players); json: the plain animation, for any Lottie player"
+              },
+              "starts": {
+                "enum": [
+                  "flow",
+                  "load",
+                  "api"
+                ],
+                "description": "flow: with the file’s flows (a .lottie with a flow in use); load; api: the page’s own code starts it"
+              },
+              "theme": {
+                "type": "string",
+                "description": "the theme the file starts in (a .json holds only this one); default: the one the canvas shows"
+              },
+              "fonts": {
+                "enum": [
+                  "page",
+                  "outlines",
+                  "embedded"
+                ],
+                "description": "text: fonts the page gives the player (smallest; the embed code does it), outlines, or the fonts inside the file"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "Lottie settings"
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "webp",
+                  "avif",
+                  "jxl",
+                  "svg"
+                ],
+                "description": "the frame at the playhead (move it with seek); svg: a still SVG"
+              },
+              "quality": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "percent (JPEG, WebP, AVIF, JPEG XL)"
+              },
+              "lossless": {
+                "type": "boolean",
+                "description": "WebP, AVIF and JPEG XL"
+              },
+              "effort": {
+                "enum": [
+                  "fast",
+                  "balanced",
+                  "smallest"
+                ],
+                "description": "AVIF and JPEG XL: how long the encoder looks for a smaller file"
+              },
+              "scale": {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ],
+                "description": "pixels: 1×, 2× or 3× the canvas (or give width / height)"
+              },
+              "keepRatio": {
+                "type": "boolean"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 8192,
+                "description": "pixels (a custom size)"
+              },
+              "height": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 8192,
+                "description": "pixels (a custom size)"
+              },
+              "svgSize": {
+                "enum": [
+                  "responsive",
+                  "fixed"
+                ],
+                "description": "a still SVG: fills its container, or a fixed size"
+              },
+              "background": {
+                "enum": [
+                  "transparent",
+                  "document",
+                  "color"
+                ],
+                "description": "transparent, the document’s, or backgroundColor"
+              },
+              "backgroundColor": {
+                "type": "string",
+                "description": "a hex color (sets background color)"
+              },
+              "fallbacks": {
+                "type": "boolean",
+                "description": "Embed: also make the fallback formats (WebP, AVIF and JPEG XL)"
+              },
+              "retina": {
+                "type": "boolean",
+                "description": "Embed: 2× versions too"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "Image settings"
+          },
+          "video": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "enum": [
+                  "mp4",
+                  "webm",
+                  "frames"
+                ],
+                "description": "mp4, webm, or frames (a zip of PNG frames)"
+              },
+              "codec": {
+                "enum": [
+                  "vp9",
+                  "av1"
+                ],
+                "description": "WebM only"
+              },
+              "encoder": {
+                "enum": [
+                  "fast",
+                  "balanced",
+                  "smallest"
+                ],
+                "description": "WebM only: the browser’s own (fast), or SVGcinema’s (balanced, smallest: smaller files, takes longer)"
+              },
+              "fullColor": {
+                "type": "boolean",
+                "description": "WebM with encoder balanced or smallest: full color (4:4:4)"
+              },
+              "fps": {
+                "enum": [
+                  24,
+                  25,
+                  30,
+                  50,
+                  60
+                ]
+              },
+              "size": {
+                "enum": [
+                  "document",
+                  "720p",
+                  "1080p",
+                  "square",
+                  "portrait",
+                  "story"
+                ],
+                "description": "the frame: the document’s size, 720p, 1080p, square (1080 × 1080), portrait (1080 × 1350), story (1080 × 1920); or give width / height"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 4096,
+                "description": "pixels (a custom size; even)"
+              },
+              "height": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 4096,
+                "description": "pixels (a custom size; even)"
+              },
+              "fit": {
+                "enum": [
+                  "fit",
+                  "fill"
+                ],
+                "description": "when the frame’s shape differs from the canvas: fit (bars) or fill (cropped)"
+              },
+              "transparent": {
+                "type": "boolean",
+                "description": "a transparent background: WebM with VP9, and frames"
+              },
+              "background": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "a hex color like #1E2A44"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "the bars and background: a hex color, or null for the document’s"
+              },
+              "compress": {
+                "enum": [
+                  "quality",
+                  "size",
+                  "bitrate"
+                ],
+                "description": "aim for a quality, a file size (sizeMB) or a bitrate (mbps)"
+              },
+              "quality": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "sizeMB": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 10000
+              },
+              "mbps": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1000
+              },
+              "keyframes": {
+                "enum": [
+                  -5,
+                  -10,
+                  0.5,
+                  1,
+                  2,
+                  5,
+                  10,
+                  0
+                ],
+                "description": "seconds between keyframes; -5 / -10: every 5 / 10 frames; 0: only the first (smallest)"
+              },
+              "fastStart": {
+                "type": "boolean",
+                "description": "MP4: starts playing while it downloads"
+              },
+              "smallerFrames": {
+                "type": "boolean",
+                "description": "frames: smaller PNG files (takes longer)"
+              },
+              "sound": {
+                "type": "boolean",
+                "description": "with the project’s sound clips"
+              },
+              "soundKbps": {
+                "enum": [
+                  64,
+                  96,
+                  128,
+                  192,
+                  256
+                ]
+              },
+              "alsoOtherFormat": {
+                "type": "boolean",
+                "description": "Embed: also the other format (MP4 and WebM)"
+              },
+              "poster": {
+                "type": "boolean",
+                "description": "Embed: a poster image"
+              },
+              "whole": {
+                "type": "boolean",
+                "description": "true: the whole timeline (from / to set a part)"
+              },
+              "from": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600,
+                "description": "seconds: the part starts here (sets a part)"
+              },
+              "to": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600,
+                "description": "seconds: the part ends here (sets a part)"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "Video settings"
+          },
+          "anim": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "enum": [
+                  "gif",
+                  "webp"
+                ]
+              },
+              "fps": {
+                "enum": [
+                  10,
+                  12,
+                  15,
+                  20,
+                  25,
+                  30,
+                  50
+                ]
+              },
+              "loops": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                "description": "0 = loop forever"
+              },
+              "scale": {
+                "enum": [
+                  50,
+                  75,
+                  100,
+                  200
+                ],
+                "description": "percent of the canvas size"
+              },
+              "mergeSameFrames": {
+                "type": "boolean",
+                "description": "a frame identical to the one before is merged into it"
+              },
+              "colors": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 256
+              },
+              "palette": {
+                "enum": [
+                  "one",
+                  "perFrame"
+                ],
+                "description": "one palette for every frame, or one per frame"
+              },
+              "pickColors": {
+                "enum": [
+                  "fast",
+                  "best"
+                ],
+                "description": "best refines the palette"
+              },
+              "keepColors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "a hex color like #1E2A44"
+                },
+                "maxItems": 64,
+                "description": "colors that always get a palette slot (brand colors, text)"
+              },
+              "dithering": {
+                "enum": [
+                  "none",
+                  "diffusion",
+                  "pattern",
+                  "noise"
+                ]
+              },
+              "ditherStrength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "noiseReduction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "lossy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "description": "small errors for a smaller file (0 = exact)"
+              },
+              "changedPixelsOnly": {
+                "type": "boolean",
+                "description": "store only the pixels that change"
+              },
+              "tolerance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "GIF: changes below this (%) count as unchanged"
+              },
+              "transparent": {
+                "type": "boolean",
+                "description": "a transparent background"
+              },
+              "edgeColor": {
+                "type": "string",
+                "description": "GIF, transparent: the color soft edges are blended with"
+              },
+              "quality": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "lossless": {
+                "type": "boolean"
+              },
+              "alsoWebp": {
+                "type": "boolean",
+                "description": "Embed: a GIF also makes an Animated WebP"
+              },
+              "gifFallback": {
+                "type": "boolean",
+                "description": "Embed: an Animated WebP also makes a GIF"
+              },
+              "whole": {
+                "type": "boolean",
+                "description": "true: the whole timeline (from / to set a part)"
+              },
+              "from": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600,
+                "description": "seconds: the part starts here (sets a part)"
+              },
+              "to": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600,
+                "description": "seconds: the part ends here (sets a part)"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "GIF & Animated WebP settings"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "open_export",
+      "description": "Open the Export window on a kind (svg, lottie, image, video, anim) with the project’s settings, for the user to check the preview and click Export: you can’t download files yourself. Usually the last step, after set_export.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "svg",
+              "lottie",
+              "image",
+              "video",
+              "anim"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_image",
+      "description": "Put a picture you made (with your own image tools) on the canvas as a new layer on top. Pass it as data (a data: URL such as data:image/png;base64,…, bare base64, or SVG markup) or url (a web address SVGcinema can read). x, y: its centre (default: the canvas centre); width in px (default: fits 70% of the canvas). SVG comes in as editable layers. If you can’t pass the picture along, call request_image instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "data": {
+            "type": "string",
+            "description": "A data: URL, base64 picture bytes, or SVG markup"
+          },
+          "url": {
+            "type": "string",
+            "description": "A web address of the picture"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_image",
+      "description": "You made a picture in your own chat but can’t pass it to SVGcinema: the Agent panel shows a card where the user drops it in (or pastes, or chooses the file). Tell the user to save your image and drop it on that card, then call wait_image with the id this returns. The user may choose vector instead: then draw it with import_svg.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "The image model you made it with, if you know it"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "wait_image",
+      "description": "Wait for the user to drop in the picture of request_image (up to 25 seconds a call; call again while it still waits). Returns its asset id: put it on the canvas with place_image.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_sound",
+      "description": "Put a sound file you have (music, a sound effect, a voice) on the timeline as a clip: it goes into the project’s Assets too. Pass it as data (a data: URL such as data:audio/mpeg;base64,…, or bare base64 WAV, MP3, OGG, FLAC or M4A bytes) or url (a web address SVGcinema can read). at: where it starts (default: the playhead); volume, fadeIn, fadeOut as add_clip. If you can’t pass the file along, call request_sound instead. Sounds already in the project: list_assets and add_clip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "data": {
+            "type": "string",
+            "description": "A data: URL or base64 sound bytes"
+          },
+          "url": {
+            "type": "string",
+            "description": "A web address of the sound file"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "volume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "fadeIn": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fadeOut": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_sound",
+      "description": "The user has the sound file (or you found one they must download): the Agent panel shows a card where the user drops it in (or pastes, or chooses the file). Tell the user what to drop, then call wait_sound with the id this returns. The user may skip it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What the sound is for, shown on the card"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "wait_sound",
+      "description": "Wait for the user to drop in the sound of request_sound (up to 25 seconds a call; call again while it still waits). Returns its asset id: put it on the timeline with add_clip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "new_project",
+      "description": "Close the current project without asking (save it first with save_project if it should be kept) and start a new, blank one: w × h canvas (default 640 × 400), 3 seconds long. Everything after this is in the new project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "w": {
+            "type": "number",
+            "minimum": 16,
+            "maximum": 8000
+          },
+          "h": {
+            "type": "number",
+            "minimum": 16,
+            "maximum": 8000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "open_project",
+      "description": "Open a file from the computer as the project, closing the current one without asking (save it first if it should be kept): a .SVGcinema project, an SVG (its layers and CSS or SMIL animation), or a Lottie (.lottie or .json). path: the file’s full path. notes: what an SVG or Lottie had that couldn’t come across as editable (tell the user). Desktop app only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save_project",
+      "description": "Save the project as a .SVGcinema file (layers, animation, export settings and every image and sound). path: where, as a full path (the desktop app; .SVGcinema is added when missing); the project then saves there from now on and takes the file’s name. No path: save to the project’s own file, when it has one. On the website a path is only the file’s name, and the file downloads.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "export",
+      "description": "Export the file now, with the Export window’s current settings for that kind (get_export shows them; change them with set_export first): svg (Animated SVG), lottie (.lottie or .json), image (the frame at the playhead), video (MP4, WebM or a zip of frames) or anim (GIF or Animated WebP). ids: only these layers (as Export selection; default the whole canvas). path: where, as a full path whose extension matches the format (the desktop app). On the website a path is only the file’s name, and the file downloads. A video or a GIF can take a minute.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "svg",
+              "lottie",
+              "image",
+              "video",
+              "anim"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A layer id from get_scene"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "import_file",
+      "description": "Bring a file from the computer into the project (as ☰ › Import): a picture (PNG, JPEG, WebP, GIF, AVIF…) is placed on the canvas, centred at x, y (default: the canvas centre); an SVG comes in as editable layers; a Lottie joins as layers; a sound goes into Assets (put it on the timeline with add_clip); a font goes into Assets › Fonts. path: the file’s full path. notes: what an SVG or Lottie had that couldn’t come across as editable. Desktop app only (elsewhere use add_image or import_svg).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

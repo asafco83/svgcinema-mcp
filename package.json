@@ -1,0 +1,41 @@
+{
+  "name": "svgcinema-mcp",
+  "version": "1.0.3",
+  "description": "Your AI app draws and animates in the SVGcinema desktop app: animated SVG, Lottie, video.",
+  "mcpName": "io.github.asafco83/svgcinema",
+  "type": "module",
+  "bin": {
+    "svgcinema-mcp": "index.js"
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "tools.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "svg",
+    "svg-animation",
+    "animation",
+    "lottie",
+    "claude",
+    "svgcinema"
+  ],
+  "homepage": "https://www.svgcinema.com/agent/#mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asafco83/svgcinema-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asafco83/svgcinema-mcp/issues"
+  },
+  "author": "SVGcinema (https://www.svgcinema.com)",
+  "license": "MIT"
+}
