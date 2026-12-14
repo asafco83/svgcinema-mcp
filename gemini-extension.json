@@ -1,6 +1,6 @@
 {
   "name": "svgcinema",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Your AI app draws and animates in the SVGcinema desktop app: animated SVG, Lottie, video.",
   "mcpServers": {
     "svgcinema": {

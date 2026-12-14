@@ -28,10 +28,10 @@ Claude Desktop: download [svgcinema.mcpb](https://www.svgcinema.com/editor/downl
 onto Settings › Extensions).
 
 This repository is also a **Claude plugin**: the server, started from `index.js` here, plus a skill on how to work in
-SVGcinema. In Claude Code:
+SVGcinema. In a terminal:
 
 ```
-/plugin install svgcinema --marketplace asafco83/svgcinema-mcp
+claude plugin install svgcinema --marketplace asafco83/svgcinema-mcp
 ```
 
 And a **Gemini CLI extension**: `gemini extensions install https://github.com/asafco83/svgcinema-mcp`.
