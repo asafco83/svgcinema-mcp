@@ -1,7 +1,7 @@
 {
   "name": "svgcinema",
   "displayName": "SVGcinema",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Draw, animate and export in the SVGcinema desktop app (animated SVG, Lottie, video, GIF) as layers you keep editing. Needs the free desktop app.",
   "author": {
     "name": "SVGcinema",

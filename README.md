@@ -1,5 +1,7 @@
 # svgcinema-mcp
 
+[![SVGcinema MCP server](https://mcprush.com/badge/svgcinema-mcp/card.svg)](https://mcprush.com/to/svgcinema-mcp?ref=badge)
+
 The MCP server for the **SVGcinema desktop app**, the free animated SVG editor for Windows, macOS and Linux. Your AI
 app (Claude Desktop, Claude Code, the ChatGPT desktop app and Codex, the Gemini CLI, Cursor, VS Code with GitHub
 Copilot, or any app that speaks MCP) draws, keyframes, morphs, rigs and exports in SVGcinema, as real layers you can
@@ -60,7 +62,7 @@ and a whole session is one undo step.
 - **Sends nothing anywhere else:** no network requests beyond `127.0.0.1`, no analytics. Everything stays on your
   computer.
 
-60+ tools: shapes, SVG import, booleans and path tools, keyframes and presets, bones and IK, mesh pins, masks,
+78 tools: shapes, SVG import, booleans and path tools, keyframes and presets, bones and IK, mesh pins, masks,
 symbols, filters, sound, state machines and themes, and export. More: [svgcinema.com/agent](https://www.svgcinema.com/agent/#mcp).
 
 ## License

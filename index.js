@@ -18,7 +18,7 @@ import { createInterface } from 'node:readline';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-export const VERSION = '1.0.5';
+export const VERSION = '1.0.6';
 export const DOWNLOAD = 'https://www.svgcinema.com/downloads/';
 export const DEFAULT_URL = 'http://127.0.0.1:39270/mcp';
 
